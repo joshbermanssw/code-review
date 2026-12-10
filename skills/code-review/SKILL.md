@@ -37,6 +37,8 @@ The orchestrator itself also runs the **cheap checks** in step 4. They need no a
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
+If the fixed point is a branch with a remote, run `git fetch` first and use the remote branch (`origin/main`, not `main`). A local branch can be behind its remote. The diff then shows commits that are already on the remote branch as part of this change.
+
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside parallel sub-agents.
@@ -53,6 +55,8 @@ Look for the originating spec, in this order:
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, or a caller (such as `/pr`) said the issue is "none", don't ask: Spec reviews against the PR body alone, or is skipped with "no spec available" when there's no body either.
 
 If a PR exists for the branch, read its body: `gh pr view --json number,title,body,url`. Spec checks it against the diff. Before the PR exists (first `/pr` run) there's no body, and Spec's body check is skipped.
+
+If a PR exists, also read what people already said on it: the conversation (`gh api repos/{owner}/{repo}/issues/<n>/comments`), the reviews (`.../pulls/<n>/reviews`) and the inline comments (`.../pulls/<n>/comments`). Step 6 uses them.
 
 ### 3. Triage the reviewers
 
@@ -85,6 +89,8 @@ Issue every chosen reviewer's sub-agent call together, in a single message, in t
 
 Reviewer findings are hypotheses, not facts. Before reporting:
 
+- Drop a finding that the PR's conversation, reviews or inline comments already raised, answered or decided against. Otherwise the review repeats points the author has already dealt with.
+- **Tests that would fail.** For each rule a new or changed test claims to cover (a condition, a bound, a rounding mode, a permission), break that line in the source and run only the tests that cover it. At least one must fail. If none fails, report a **Major**, as for a test that pins instead of tests. Do this only after every reviewer has returned, because their reads and Visual's running app would see the broken line. Copy the file aside first (`cp <file> <file>.orig`) and copy it back after the run. Don't use `git stash`, `git checkout` or `git restore`: the stash is shared by every worktree, and a checkout can wipe uncommitted work. If the runs would take more than a few minutes, estimate the time and ask the user first.
 - Every finding tagged **inferred** becomes a **Question**, unless you do the reading yourself and can cite the `file:line` that proves it.
 - Gather every **Critical** and **Major** that survives, from every reviewer, and hand the full finding records (including each one's **detail**) to **one fresh `opus` sub-agent** with the diff, briefed to try to disprove each one against the source, any screenshot named in its detail and the proof rules in [rubric.md](rubric.md), and to return **keep**, **downgrade to <severity>** or **drop** per finding with a one-line reason. For each one it keeps, it also returns where to solve it, with a one-line reason: **this PR** when the diff caused or worsened it, or the PR's PBI or spec requires it; **another PBI** when it was already there and fixing it isn't needed for this PR's goal. When unsure, it's **this PR**. That says which PR the fix belongs in, not whether it blocks the merge. The agent that checks a finding is never the one that found it. Apply its verdicts and note each change in that finding.
 - Drop any finding with no anchor (the rubric's evidence-or-drop rule). A Spec finding about something missing from the diff is anchored by the spec quote it cites.
@@ -122,6 +128,7 @@ Then the report, and nothing else: no per-reviewer sections, status lines, talli
 Only post when the user asks. **Strictly inline comments and suggestions, never a body comment:** post the findings the user picked as one review (`gh api repos/{owner}/{repo}/pulls/<n>/reviews` with a `comments` array) and leave its `body` empty. Don't use `gh pr comment`, and don't paste the report into the PR.
 
 - Anchor each finding on its `file:line`, one comment per finding, written in the "Writing a posted comment" shape.
+- Read each line number from the file at the reviewed HEAD (`git show <sha>:<path>`), not from a hunk offset in the diff. Then check that the line is inside a hunk of the PR's diff.
 - When the fix is a concrete line change, write it as a GitHub ```` ```suggestion ```` block so the author can apply it.
 - A finding with no line in the diff (such as something missing) goes on the closest changed line. If there is none, don't post it: tell the user in the chat.
 - If GitHub refuses the review without a body, stop and tell the user rather than adding one.
