@@ -38,7 +38,7 @@ Raise as Comments:
 Coverage: Spec and Correctness came back clean. Security was skipped: the diff is UI only.
 ```
 
-It leaves out nits, and any Minor that isn't worth holding the merge for. Nothing goes on a PR unless you ask, and then only as inline comments and suggestions.
+It leaves out nits, and any Minor that isn't worth holding the merge for, except what the visual reviewer saw on screen. Nothing goes on a PR unless you ask, and then only as inline comments and suggestions.
 
 ## Ledger and dashboard
 
