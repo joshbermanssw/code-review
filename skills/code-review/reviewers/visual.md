@@ -40,8 +40,6 @@ Then use what the diff changed, in the same headless browser: click, type and su
 
 For a shared bar or header the diff adds a state to (failed, saving, a longer label), capture that state at a tablet width (768px) as well: that is where it crowds its neighbours. A screenshot shows how it looks; only using it shows whether it works. Report UX or accessibility problems from behaviour you saw, or a standard the code demonstrably breaks. A concern from reading the code alone is at most a **minor**.
 
-Open the nearest existing screen of the same shape (another list, form or record page) and compare the two. In one column, status badges have one width, and row buttons stay in the same place on every row. A colour means the same thing on both screens, and the spacing matches.
-
 If a PR exists, tick off what the diff changes on screen against its screenshots: every new element, each state the diff adds, and the before state where one existed. Download and look at each one. Anything visible that no image shows, or a missing screenshot, is a **minor**. With no visible change, say no screenshots are needed.
 
 Severity: broken on screen at a width or state people will meet (overlap, cut-off content, unreachable control, wrong state) is **major**, and so is a flow that stops working or gives a wrong result. Something that still works but is annoying, slower or uglier is **minor**, however many users it touches, and so are spacing, alignment and consistency. Tag a finding `verified` only when an image you looked at or a step you ran shows it, and put that image's path or those steps in its detail, with the `file:line` that causes it as the anchor. A cause you could not pin down is **question**.

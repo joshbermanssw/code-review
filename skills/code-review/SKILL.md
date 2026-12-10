@@ -118,7 +118,7 @@ Then the report, and nothing else: no per-reviewer sections, status lines, talli
 ```
 
 - **Before Merge** holds what must change, most severe first; **Raise as Comments** holds what's worth asking the author about without blocking. **Solve in Another PBI** holds the Critical and Major findings the verifier placed in another PBI; they don't block this PR, and the closing offer includes raising them as PBIs. Leave out a heading with nothing under it.
-- **Omit from the output:** all nits, and every Minor that isn't under Before Merge. A Minor belongs under Before Merge only when it's worth holding the merge for, so never list one anywhere else. The one exception is a Visual Minor that an image shows: it goes under Raise as Comments, because the author can't see it in the diff. A finding downgraded to Minor in step 6 follows this rule, whatever the verifier said about where to solve it: under Before Merge only when it's worth holding the merge for, otherwise omitted.
+- **Omit from the output:** all nits, and every Minor that isn't under Before Merge. A Minor belongs under Before Merge only when it's worth holding the merge for, so never list one anywhere else. A finding downgraded to Minor in step 6 follows this rule, whatever the verifier said about where to solve it: under Before Merge only when it's worth holding the merge for, otherwise omitted.
 - Write each finding so the reader understands it without opening the code (see "Writing a finding" below). Never report one as an anchor plus a fragment.
 - Findings that two reviewers raised about the same thing appear once.
 - Close by offering the next action, such as posting the review with that verdict.
