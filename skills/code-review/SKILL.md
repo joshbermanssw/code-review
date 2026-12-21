@@ -1,7 +1,7 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a panel of specialist reviewers run as parallel sub-agents: Spec, Standards and Correctness always, plus Security (security), Architecture (architecture), Fallow (fallow static analysis) and Visual (the rendered UI) when the diff earns them, and up to 5 Ad Hoc reviewers for niche questions only when needed. Reports one recommendation: what to fix before merge and what to raise as comments. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
-argument-hint: "<fixed point> [security|architecture|visual|skip security|skip architecture|skip visual|skip ad-hoc]"
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a panel of specialist reviewers run as parallel sub-agents: Spec, Standards and Correctness always, plus Security (security), Architecture (architecture), Fallow (fallow static analysis), Visual (the rendered UI) and Docs (the docs users read) when the diff earns them, and up to 5 Ad Hoc reviewers for niche questions only when needed. Reports one recommendation: what to fix before merge and what to raise as comments. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+argument-hint: "<fixed point> [security|architecture|visual|docs|skip security|skip architecture|skip visual|skip docs|skip ad-hoc]"
 ---
 
 ## Runtime compatibility
@@ -27,6 +27,7 @@ Each specialist lives in `reviewers/<name>.md` with the same five parts: **Runs*
 | **Architecture** | [reviewers/architecture.md](reviewers/architecture.md) | When the diff hits an architecture trigger |
 | **Fallow** | [reviewers/fallow.md](reviewers/fallow.md) | When the repo has a `package.json` and the diff touches JS/TS/CSS |
 | **Visual** | [reviewers/visual.md](reviewers/visual.md) | When the diff changes anything on screen |
+| **Docs** | [reviewers/docs.md](reviewers/docs.md) | When the diff changes something users of the product meet |
 | **Ad Hoc** | [reviewers/ad-hoc.md](reviewers/ad-hoc.md) | Up to 5, only when the diff raises a specific question no reviewer above covers |
 
 The orchestrator itself also runs the **cheap checks** in step 4. They need no agent.
@@ -60,13 +61,13 @@ If a PR exists, also read what people already said on it: the conversation (`gh 
 
 ### 3. Triage the reviewers
 
-Spec, Standards and Correctness always run. For Security, Architecture, Fallow and Visual, read each one's **Runs** triggers and check them against the diff. Any one trigger is enough.
+Spec, Standards and Correctness always run. For Security, Architecture, Fallow, Visual and Docs, read each one's **Runs** triggers and check them against the diff. Any one trigger is enough.
 
 Then decide whether the diff needs any **Ad Hoc** reviewers: up to 5, each written from the template in [reviewers/ad-hoc.md](reviewers/ad-hoc.md), and only when you feel one is necessary. Needing none is the normal result, and it needs no skip reason.
 
-**Skip Security and Architecture** when the diff is only docs, copy, comments, formatting, a lockfile bump, test-only changes, or a config value with no security or structural surface. A new runtime dependency still triggers Security, even when it arrives through a lockfile. **Skip Visual** only when nothing changes on screen.
+**Skip Security and Architecture** when the diff is only docs, copy, comments, formatting, a lockfile bump, test-only changes, or a config value with no security or structural surface. A new runtime dependency still triggers Security, even when it arrives through a lockfile. **Skip Visual** only when nothing changes on screen. **Skip Docs** only when no user would notice the change.
 
-**The user's word beats the triggers, in both directions.** `security`, `architecture` or `visual` in the arguments (or "run Security on this") forces a reviewer on; `skip security`, `skip architecture`, `skip visual` or `skip ad-hoc` turns one off. Mid-review is fine: if something trips a trigger you had ruled out, spawn that reviewer then and say you did.
+**The user's word beats the triggers, in both directions.** `security`, `architecture`, `visual` or `docs` in the arguments (or "run Security on this") forces a reviewer on; `skip security`, `skip architecture`, `skip visual`, `skip docs` or `skip ad-hoc` turns one off. Mid-review is fine: if something trips a trigger you had ruled out, spawn that reviewer then and say you did.
 
 Record each skipped reviewer with a one-line reason. A silently skipped reviewer reads as a clean one, and that is the failure triage must not cause.
 
@@ -92,7 +93,7 @@ Reviewer findings are hypotheses, not facts. Before reporting:
 - Drop a finding that the PR's conversation, reviews or inline comments already raised, answered or decided against. Otherwise the review repeats points the author has already dealt with.
 - **Tests that would fail.** For each rule a new or changed test claims to cover (a condition, a bound, a rounding mode, a permission), break that line in the source and run only the tests that cover it. At least one must fail. If none fails, report a **Major**, as for a test that pins instead of tests. Do this only after every reviewer has returned, because their reads and Visual's running app would see the broken line. Copy the file aside first (`cp <file> <file>.orig`) and copy it back after the run. Don't use `git stash`, `git checkout` or `git restore`: the stash is shared by every worktree, and a checkout can wipe uncommitted work. If the runs would take more than a few minutes, estimate the time and ask the user first.
 - Every finding tagged **inferred** becomes a **Question**, unless you do the reading yourself and can cite the `file:line` that proves it.
-- Gather every **Critical** and **Major** that survives, from every reviewer, and hand the full finding records (including each one's **detail**) to **one fresh `opus` sub-agent** with the diff, briefed to try to disprove each one against the source, any screenshot named in its detail and the proof rules in [rubric.md](rubric.md), and to return **keep**, **downgrade to <severity>** or **drop** per finding with a one-line reason. For each one it keeps, it also returns where to solve it, with a one-line reason: **this PR** when the diff caused or worsened it, or the PR's PBI or spec requires it; **another PBI** when it was already there and fixing it isn't needed for this PR's goal. When unsure, it's **this PR**. That says which PR the fix belongs in, not whether it blocks the merge. The agent that checks a finding is never the one that found it. Apply its verdicts and note each change in that finding.
+- Gather every **Critical** and **Major** that survives, from every reviewer, and hand the full finding records (including each one's **detail**) to **one fresh `opus` sub-agent** with the diff, briefed to try to disprove each one against the source, any screenshot named in its detail and the proof rules in [rubric.md](rubric.md), and to return **keep**, **downgrade to <severity>** or **drop** per finding with a one-line reason. For each one it keeps, it also returns where to solve it, with a one-line reason: **this PR** when the diff caused or worsened it, or the PR's PBI or spec requires it; **another PBI** when it was already there and fixing it isn't needed for this PR's goal. When unsure, it's **this PR**. A Docs finding is **this PR** even when the page is in another repo, because the page has to be ready when this change ships. That says which PR the fix belongs in, not whether it blocks the merge. The agent that checks a finding is never the one that found it. Apply its verdicts and note each change in that finding.
 - Drop any finding with no anchor (the rubric's evidence-or-drop rule). A Spec finding about something missing from the diff is anchored by the spec quote it cites.
 
 ### 7. Report
@@ -114,7 +115,7 @@ Then the report, and nothing else: no per-reviewer sections, status lines, talli
 **Solve in Another PBI:**
 - [Critical] ... <why it isn't this PR's to fix>
 
-**Coverage:** <reviewers that came back clean and what they checked, including each Ad Hoc question and its answer; each skipped reviewer with its reason; Security's Hardening notes, if any>
+**Coverage:** <reviewers that came back clean and what they checked, including each Ad Hoc question and its answer; the docs that Docs read, or that it found none; each skipped reviewer with its reason; Security's Hardening notes, if any>
 ```
 
 - **Before Merge** holds what must change, most severe first; **Raise as Comments** holds what's worth asking the author about without blocking. **Solve in Another PBI** holds the Critical and Major findings the verifier placed in another PBI; they don't block this PR, and the closing offer includes raising them as PBIs. Leave out a heading with nothing under it.
@@ -200,13 +201,14 @@ Records go in `$CODE_REVIEW_LEDGER`, or `~/.code-review-ledger` if that isn't se
 
 ## Re-running after fixes
 
-Guidance for callers such as `/pr`. Each run is fresh and can't tell it's a re-run, so the caller applies these rules through `skip security` / `skip architecture` / `skip visual` / `skip ad-hoc` args:
+Guidance for callers such as `/pr`. Each run is fresh and can't tell it's a re-run, so the caller applies these rules through `skip security` / `skip architecture` / `skip visual` / `skip docs` / `skip ad-hoc` args:
 
 - **Spec, Standards and Correctness** always re-run.
 - **Security** re-runs when the fix touched the security surface (the check that was added, the query predicate, the header, the policy). A two-line correction is exactly where a new hole gets introduced.
 - **Architecture** re-runs only when the fix reshaped the change. A shape that was sound before a small correction is still sound.
 - **Fallow** always re-runs when it ran before. It's cheap and deterministic.
 - **Visual** re-runs after any fix that changes what renders, pointed at the surfaces its findings named and whatever shares their space.
+- **Docs** re-runs when the fix changed what users meet, or changed the docs.
 - **Ad Hoc** re-runs only for a reviewer that had a finding, to check that fix. Triage may still write new ones if the fix raises a new question.
 
 ## Why one report

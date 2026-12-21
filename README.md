@@ -2,7 +2,7 @@
 
 Reviews a diff with a panel of specialist sub-agents, then gives you one recommendation: what to fix before merge, and what to raise as comments.
 
-Spec, Standards and Correctness always run. Security, architecture, static analysis and visual reviewers join when the diff earns them. The main agent can also write up to 5 ad hoc reviewers for questions specific to your change. A separate agent then tries to disprove every Critical and Major finding before you see it.
+Spec, Standards and Correctness always run. Security, architecture, static analysis, visual and docs reviewers join when the diff earns them. The main agent can also write up to 5 ad hoc reviewers for questions specific to your change. A separate agent then tries to disprove every Critical and Major finding before you see it.
 
 ## Install
 
@@ -39,6 +39,10 @@ Coverage: Spec and Correctness came back clean. Security was skipped: the diff i
 ```
 
 It leaves out nits, and any Minor that isn't worth holding the merge for. Nothing goes on a PR unless you ask, and then only as inline comments and suggestions.
+
+## Where your docs live
+
+The docs reviewer reads the README and docs folder in the repo. If your docs are in another repo or on a website, say so in one line of `AGENTS.md` or `CLAUDE.md`, such as `Public docs: https://github.com/your-org/docs`.
 
 ## Ledger and dashboard
 
