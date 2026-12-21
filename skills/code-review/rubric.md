@@ -9,6 +9,7 @@ Every reviewer uses this scale and these proof rules. The orchestrator pastes th
   - UI or UX that breaks means a user can't see, reach or complete something: overlap, cut-off content, an unreachable control, a wrong state, or a flow that stops working.
   - "Failure" means something stops working, gives a wrong result, or loses data. Something that keeps working but is annoying, noisy, slower or uglier is not a failure, however many users it touches: that's Minor.
   - "Regression" means behaviour that worked before now doesn't. Replacing nothing with something imperfect is a trade, not a regression: Minor.
+  - Docs written for users are Major when they lead a reader into a failure this change introduces: following the page now fails or gives a wrong result, or the page explains a setting and leaves out a new rule that refuses what readers enter. Other docs gaps are Minor.
 - **Minor**: code quality, docs, edge cases and defensive gaps with low real-world impact, and every annoyance-class finding (UX friction, accessibility chatter, perf that's worse but not broken). A Minor can still be worth fixing before merge; say so rather than inflating it.
 - **Question**: an uncertain claim, or a Major-shaped concern that hasn't passed the proof rules below. The default for anything resting on an inferred assumption.
 
@@ -31,7 +32,7 @@ Each finding carries:
 
 - **severity**: critical / major / minor / question
 - **confidence**: `verified` (you read the code that proves it and can cite it) or `inferred` (pattern, assumption, or unfinished trace)
-- **anchor**: `file:line` or `file:start-end`. A Spec finding about something missing from the diff anchors on the spec or PR-body line it quotes instead.
+- **anchor**: `file:line` or `file:start-end`. A Spec finding about something missing from the diff anchors on the spec or PR-body line it quotes instead. A Docs finding anchors on the changed line that causes it, and its detail names the page and quotes it.
 - **title**: a few plain words naming the problem, e.g. "One bad item locks the whole blocks list".
 - **explanation**: two to four plain sentences: what goes wrong from the user's or reader's point of view, a concrete example (input → result), and why it matters. Define any term a reader might not know.
 - **fix**: the smallest change, in one sentence.
